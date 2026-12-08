@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BaseXpert - আধুনিক সংখ্যা পদ্ধতি ক্যালকুলেটর</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --gray: #64748b;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --gradient-5: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --shadow-glow: 0 0 40px rgba(99, 102, 241, 0.3);
+        }
+
+        body {
+            font-family: 'Hind Siliguri', 'Poppins', sans-serif;
+            background: var(--darker);
+            min-height: 100vh;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        .bg-animation {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            overflow: hidden;
+        }
+        .bg-animation::before {
+            content: ''; position: absolute; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .floating-orb {
+            position: absolute; border-radius: 50%;
+            filter: blur(60px); opacity: 0.4;
+            animation: float 8s ease-in-out infinite;
+        }
+        .orb-1 { width: 300px; height: 300px; background: var(--primary); top: 10%; left: 10%; }
+        .orb-2 { width: 250px; height: 250px; background: var(--secondary); top: 50%; right: 10%; animation-delay: 2s; }
+        .orb-3 { width: 200px; height: 200px; background: var(--accent); bottom: 20%; left: 30%; animation-delay: 4s; }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        header {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky; top: 0; z-index: 1000;
+            padding: 15px 0;
+        }
+        .header-content {
+            max-width: 1200px; margin: 0 auto; padding: 0 20px;
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 15px;
+        }
+        .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .logo-icon {
+            width: 45px; height: 45px;
+            background: var(--gradient-1); border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; color: white;
+            box-shadow: var(--shadow-glow);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .logo-text {
+            font-size: 26px; font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; letter-spacing: -0.5px;
+        }
+        .logo-text span {
+            font-size: 12px; display: block; font-weight: 400;
+            color: var(--gray); -webkit-text-fill-color: var(--gray);
+            letter-spacing: 2px; text-transform: uppercase;
+        }
+
+        .nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .nav-links a, .nav-links button {
+            padding: 10px 18px; border-radius: 10px;
+            text-decoration: none; font-size: 14px; font-weight: 500;
+            color: rgba(255,255,255,0.7);
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer; transition: all 0.3s ease;
+            font-family: inherit;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .nav-links a:hover, .nav-links button:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: var(--primary);
+            color: white; transform: translateY(-2px);
+        }
+        .nav-links button.active {
+            background: var(--gradient-1); color: white;
+            border-color: transparent; box-shadow: var(--shadow-glow);
+        }
+
+        .hero { text-align: center; padding: 40px 20px 25px; max-width: 800px; margin: 0 auto; }
+        .hero h2 { font-size: 36px; font-weight: 700; color: white; margin-bottom: 15px; line-height: 1.3; }
+        .hero h2 span {
+            background: var(--gradient-2);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p { font-size: 16px; color: rgba(255,255,255,0.6); line-height: 1.7; }
+
+        .main-container { max-width: 820px; margin: 0 auto; padding: 0 20px 60px; }
+
+        .container {
+            display: none;
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px; padding: 32px;
+            margin-bottom: 30px;
+            animation: slideUp 0.5s ease;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
+        }
+        .container.active { display: block; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container-header {
+            display: flex; align-items: center; gap: 15px;
+            margin-bottom: 25px; padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .container-icon {
+            width: 55px; height: 55px; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; color: white; flex-shrink: 0;
+        }
+        .icon-convert { background: var(--gradient-3); }
+        .icon-complement { background: var(--gradient-2); }
+        .icon-math { background: var(--gradient-4); }
+        .icon-gate { background: var(--gradient-5); }
+
+        .container-header h2 { color: white; font-size: 23px; font-weight: 600; }
+        .container-header p { color: rgba(255,255,255,0.5); font-size: 13px; margin-top: 3px; }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block; color: rgba(255,255,255,0.8);
+            font-size: 14px; font-weight: 500; margin-bottom: 8px;
+        }
+        .input-wrapper { position: relative; }
+        .input-wrapper i {
+            position: absolute; left: 16px; top: 50%;
+            transform: translateY(-50%); color: var(--primary-light); font-size: 16px;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 14px 16px 14px 45px;
+            font-size: 16px; font-family: 'Poppins', monospace;
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px; color: white;
+            transition: all 0.3s ease; outline: none;
+        }
+        select {
+            padding-left: 16px; cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23818cf8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 20px;
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+        input[type="text"]:focus, select:focus {
+            border-color: var(--primary);
+            background: rgba(15, 23, 42, 0.9);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+        input::placeholder { color: rgba(255,255,255,0.3); }
+        select option { background: var(--dark); color: white; }
+
+        .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .operator-selector { display: flex; gap: 10px; margin-bottom: 20px; }
+        .operator-btn {
+            flex: 1; padding: 14px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px; color: rgba(255,255,255,0.6);
+            font-size: 18px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s ease; font-family: inherit;
+        }
+        .operator-btn:hover { border-color: var(--primary); color: white; }
+        .operator-btn.active {
+            background: var(--gradient-1); border-color: transparent;
+            color: white; box-shadow: var(--shadow-glow);
+        }
+
+        .btn-primary {
+            width: 100%; padding: 16px;
+            font-size: 16px; font-weight: 600; font-family: inherit;
+            color: white; background: var(--gradient-1);
+            border: none; border-radius: 12px;
+            cursor: pointer; transition: all 0.3s ease;
+            display: flex; align-items: center; justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5); }
+        .btn-primary:active { transform: translateY(0); }
+
+        .result-box {
+            margin-top: 22px; padding: 24px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 16px; text-align: center;
+            display: none; animation: fadeIn 0.4s ease;
+        }
+        .result-box.show { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .result-label {
+            font-size: 12px; color: rgba(255,255,255,0.5);
+            text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px;
+        }
+        .result-value {
+            font-size: 30px; font-weight: 700;
+            font-family: 'Poppins', monospace;
+            background: var(--gradient-3);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; word-break: break-all;
+            line-height: 1.3;
+        }
+        .result-detail { margin-top: 12px; font-size: 14px; color: rgba(255,255,255,0.5); }
+        .result-detail span { color: var(--accent); font-weight: 600; }
+
+        .error-message {
+            margin-top: 15px; padding: 12px 16px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px; color: #fca5a5;
+            font-size: 14px; display: none;
+            align-items: center; gap: 10px;
+            animation: shake 0.4s ease;
+        }
+        .error-message.show { display: flex; }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px; margin-top: 25px;
+        }
+        .info-card {
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px; transition: all 0.3s ease;
+        }
+        .info-card:hover { border-color: rgba(99, 102, 241, 0.4); transform: translateY(-3px); }
+        .info-card-title {
+            font-size: 11px; color: var(--primary-light);
+            text-transform: uppercase; letter-spacing: 1px;
+            margin-bottom: 8px; font-weight: 600;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .info-card-value {
+            font-family: 'Poppins', monospace;
+            font-size: 14px; color: rgba(255,255,255,0.85);
+            word-break: break-all; line-height: 1.5;
+        }
+        .info-card.prefix-card { border-color: rgba(6, 182, 212, 0.4); background: rgba(6, 182, 212, 0.08); }
+
+        .truth-table {
+            width: 100%; margin-top: 15px;
+            border-collapse: collapse; border-radius: 12px; overflow: hidden;
+        }
+        .truth-table th {
+            background: rgba(99, 102, 241, 0.2); color: white;
+            padding: 12px; font-size: 13px;
+            text-transform: uppercase; letter-spacing: 1px; font-weight: 600;
+        }
+        .truth-table td {
+            padding: 12px; text-align: center;
+            color: rgba(255,255,255,0.8);
+            font-family: 'Poppins', monospace;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .truth-table tr:last-child td { border-bottom: none; }
+        .truth-table tr:hover td { background: rgba(99, 102, 241, 0.1); }
+        .truth-table .output-col { color: var(--accent); font-weight: 700; }
+
+        .digit-pad { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .digit-btn {
+            padding: 10px 16px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px; color: var(--primary-light);
+            font-family: 'Poppins', monospace;
+            font-size: 15px; font-weight: 600;
+            cursor: pointer; transition: all 0.2s ease;
+            min-width: 44px;
+        }
+        .digit-btn:hover { background: var(--primary); color: white; transform: scale(1.05); }
+
+        .history-section { margin-top: 0; }
+        .history-header {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 15px;
+        }
+        .history-header h3 {
+            color: white; font-size: 16px; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .clear-history {
+            background: none; border: none;
+            color: var(--gray); font-size: 13px; cursor: pointer;
+            font-family: inherit; transition: color 0.3s;
+        }
+        .clear-history:hover { color: var(--danger); }
+
+        .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; }
+        .history-item {
+            padding: 12px 16px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 10px; font-size: 14px;
+            color: rgba(255,255,255,0.7);
+            display: flex; justify-content: space-between; align-items: center;
+            animation: slideIn 0.3s ease; gap: 10px; flex-wrap: wrap;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .history-item .h-expr {
+            font-family: 'Poppins', monospace;
+            color: rgba(255,255,255,0.5); font-size: 13px;
+        }
+        .history-item .h-result {
+            color: var(--accent); font-weight: 600;
+            font-family: 'Poppins', monospace;
+        }
+        .history-empty {
+            color: rgba(255,255,255,0.3); font-size: 14px;
+            text-align: center; padding: 20px;
+        }
+
+        footer {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding: 30px 20px; text-align: center; margin-top: 40px;
+        }
+        footer p { color: rgba(255,255,255,0.4); font-size: 14px; line-height: 1.8; }
+        footer a { color: var(--primary-light); text-decoration: none; font-weight: 500; transition: color 0.3s; }
+        footer a:hover { color: var(--secondary); }
+        .version-badge {
+            display: inline-block; padding: 4px 12px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 20px; font-size: 12px;
+            color: var(--primary-light); margin-top: 10px;
+        }
+
+        .input-hint {
+            font-size: 12px; color: rgba(255,255,255,0.4);
+            margin-top: 6px; display: flex; align-items: center; gap: 5px;
+        }
+        .input-hint i { color: var(--warning); }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.4); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.6); }
+
+        @media (max-width: 768px) {
+            .header-content { justify-content: center; text-align: center; }
+            .nav-links { justify-content: center; }
+            .nav-links a, .nav-links button { padding: 8px 14px; font-size: 13px; }
+            .hero h2 { font-size: 24px; }
+            .container { padding: 22px 18px; }
+            .input-row { grid-template-columns: 1fr; }
+            .result-value { font-size: 22px; }
+            .container-header h2 { font-size: 18px; }
+            .container-icon { width: 45px; height: 45px; font-size: 20px; }
+        }
+
+        .copy-btn {
+            margin-top: 15px; padding: 10px 20px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 10px; color: var(--primary-light);
+            font-size: 13px; font-weight: 500;
+            cursor: pointer; font-family: inherit;
+            transition: all 0.3s ease;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .copy-btn:hover { background: var(--primary); color: white; }
+        .copy-btn.copied { background: var(--success); border-color: var(--success); color: white; }
+
+        .radix-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            border-radius: 6px;
+            font-size: 11px;
+            color: var(--warning);
+            margin-left: 6px;
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 500;
+        }
+
+        .step-box {
+            margin-top: 15px;
+            padding: 14px 16px;
+            background: rgba(6, 182, 212, 0.08);
+            border-left: 3px solid var(--accent);
+            border-radius: 8px;
+            text-align: left;
+            font-size: 13px;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.7;
+            font-family: 'Poppins', monospace;
+        }
+        .step-box .step-line { margin: 4px 0; }
+        .step-box strong { color: var(--accent); }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="floating-orb orb-1"></div>
+        <div class="floating-orb orb-2"></div>
+        <div class="floating-orb orb-3"></div>
+    </div>
+
+    <header>
+        <div class="header-content">
+            <a href="index.html" class="logo">
+                <div class="logo-icon"><i class="fas fa-calculator"></i></div>
+                <div class="logo-text">BaseXpert<span>Number System Tool</span></div>
+            </a>
+            <nav class="nav-links">
+                <button onclick="showSection('conversion')" class="tool-btn" data-section="conversion">
+                    <i class="fas fa-exchange-alt"></i> রূপান্তর
+                </button>
+                <button onclick="showSection('twosComplement')" class="tool-btn" data-section="twosComplement">
+                    <i class="fas fa-code"></i> 2's Complement
+                </button>
+                <button onclick="showSection('binaryMath')" class="tool-btn" data-section="binaryMath">
+                    <i class="fas fa-plus-minus"></i> যোগ-বিয়োগ
+                </button>
+                <button onclick="showSection('logicGates')" class="tool-btn" data-section="logicGates">
+                    <i class="fas fa-microchip"></i> লজিক গেট
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h2>আধুনিক <span>সংখ্যা পদ্ধতি</span> ক্যালকুলেটর</h2>
+        <p>বাংলা ও ইংরেজি ডিজিট, ভগ্নাংশ (রেডিক্স পয়েন্ট) সহ সম্পূর্ণ সাপোর্ট</p>
+    </section>
+
+    <div class="main-container">
+        <!-- Number System Converter -->
+        <div id="conversion" class="container active">
+            <div class="container-header">
+                <div class="container-icon icon-convert"><i class="fas fa-exchange-alt"></i></div>
+                <div>
+                    <h2>সংখ্যা পদ্ধতি রূপান্তর</h2>
+                    <p>বাইনারি, অক্টাল, দশমিক ও হেক্স — ভগ্নাংশসহ</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>সংখ্যা লিখুন <span class="radix-badge">ভগ্নাংশে . ব্যবহার করুন</span></label>
+                <div class="input-wrapper">
+                    <i class="fas fa-keyboard"></i>
+                    <input type="text" id="numberInput" placeholder="যেমন: 1010.11 বা ২৫.৫ বা FF.A" autocomplete="off">
+                </div>
+                <div class="input-hint">
+                    <i class="fas fa-language"></i>
+                    <span id="inputHintText">দশমিক: ০-৯ বা 0-9 এবং ভগ্নাংশে . দিন</span>
+                </div>
+            </div>
+
+            <div class="input-row">
+                <div class="form-group">
+                    <label>কোন পদ্ধতি থেকে</label>
+                    <select id="fromBase" onchange="updateInputHint(); updateDigitPad()">
+                        <option value="2">বাইনারি (Binary)</option>
+                        <option value="8">অক্টাল (Octal)</option>
+                        <option value="10" selected>দশমিক (Decimal)</option>
+                        <option value="16">হেক্সাডেসিমাল (Hex)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>কোন পদ্ধতিতে</label>
+                    <select id="toBase">
+                        <option value="2">বাইনারি (Binary)</option>
+                        <option value="8">অক্টাল (Octal)</option>
+                        <option value="10">দশমিক (Decimal)</option>
+                        <option value="16">হেক্সাডেসিমাল (Hex)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="digit-pad" id="digitPad"></div>
+
+            <button class="btn-primary" onclick="convert()">
+                <i class="fas fa-arrow-right-arrow-left"></i> রূপান্তর করুন
+            </button>
+
+            <div class="error-message" id="conversionError">
+                <i class="fas fa-exclamation-triangle"></i><span></span>
+            </div>
+
+            <div class="result-box" id="conversionResultBox">
+                <div class="result-label">রূপান্তরের ফলাফল</div>
+                <div class="result-value" id="conversionResult">-</div>
+                <div class="result-detail" id="conversionDetail"></div>
+                <button class="copy-btn" onclick="copyResult('conversionResult', this)">
+                    <i class="fas fa-copy"></i> কপি করুন
+                </button>
+            </div>
+
+            <div class="info-cards" id="conversionInfo"></div>
+        </div>
+
+        <!-- 2's Complement -->
+        <div id="twosComplement" class="container">
+            <div class="container-header">
+                <div class="container-icon icon-complement"><i class="fas fa-code"></i></div>
+                <div>
+                    <h2>2's Complement রূপান্তর</h2>
+                    <p>বাইনারি সংখ্যার 1's ও 2's Complement</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>বাইনারি সংখ্যা লিখুন</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-0"></i>
+                    <input type="text" id="binaryInput" placeholder="যেমন: 1010 বা ১০১০" autocomplete="off">
+                </div>
+                <div class="input-hint">
+                    <i class="fas fa-info-circle"></i>
+                    <span>শুধুমাত্র 0/1 বা ০/১ ব্যবহার করুন (ভগ্নাংশ ছাড়া)</span>
+                </div>
+            </div>
+
+            <div class="digit-pad" id="binaryPad"></div>
+
+            <button class="btn-primary" onclick="calculateTwosComplement()">
+                <i class="fas fa-calculator"></i> হিসাব করুন
+            </button>
+
+            <div class="error-message" id="twosError">
+                <i class="fas fa-exclamation-triangle"></i><span></span>
+            </div>
+
+            <div class="result-box" id="twosResultBox">
+                <div class="result-label">মূল বাইনারি</div>
+                <div class="result-value" id="originalBinary" style="font-size: 22px;">-</div>
+                <div class="result-label" style="margin-top: 18px;">1's Complement</div>
+                <div class="result-value" id="onesComplement" style="font-size: 22px; background: var(--gradient-2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">-</div>
+                <div class="result-label" style="margin-top: 18px;">2's Complement</div>
+                <div class="result-value" id="twosResult" style="font-size: 22px;">-</div>
+                <div class="result-detail" id="twosDetail"></div>
+                <button class="copy-btn" onclick="copyResult('twosResult', this)">
+                    <i class="fas fa-copy"></i> 2's Complement কপি
+                </button>
+            </div>
+        </div>
+
+        <!-- Binary Math -->
+        <div id="binaryMath" class="container">
+            <div class="container-header">
+                <div class="container-icon icon-math"><i class="fas fa-plus-minus"></i></div>
+                <div>
+                    <h2>যোগ-বিয়োগ ক্যালকুলেটর</h2>
+                    <p>ভগ্নাংশসহ সব সংখ্যা পদ্ধতিতে যোগ-বিয়োগ</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>সংখ্যা পদ্ধতি নির্বাচন করুন</label>
+                <select id="mathBase" onchange="updateMathDigitPads()">
+                    <option value="2">বাইনারি (Binary)</option>
+                    <option value="8">অক্টাল (Octal)</option>
+                    <option value="10" selected>দশমিক (Decimal)</option>
+                    <option value="16">হেক্সাডেসিমাল (Hex)</option>
+                </select>
+            </div>
+
+            <div class="input-row">
+                <div class="form-group">
+                    <label>প্রথম সংখ্যা</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-hashtag"></i>
+                        <input type="text" id="binary1" placeholder="যেমন: 101.01" autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>দ্বিতীয় সংখ্যা</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-hashtag"></i>
+                        <input type="text" id="binary2" placeholder="যেমন: 10.1" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+
+            <div class="digit-pad" id="mathPad1"></div>
+
+            <div class="form-group">
+                <label>অপারেশন নির্বাচন করুন</label>
+                <div class="operator-selector">
+                    <button class="operator-btn active" onclick="setOperation('add', this)" id="opAdd">+ যোগ</button>
+                    <button class="operator-btn" onclick="setOperation('subtract', this)" id="opSub">− বিয়োগ</button>
+                </div>
+            </div>
+
+            <button class="btn-primary" onclick="calculateBinaryMath()">
+                <i class="fas fa-equals"></i> গণনা করুন
+            </button>
+
+            <div class="error-message" id="binaryMathError">
+                <i class="fas fa-exclamation-triangle"></i><span></span>
+            </div>
+
+            <div class="result-box" id="mathResultBox">
+                <div class="result-label">ফলাফল</div>
+                <div class="result-value" id="binaryMathResult">-</div>
+                <div class="result-detail" id="mathDetail"></div>
+                <div class="step-box" id="mathSteps"></div>
+                <button class="copy-btn" onclick="copyResult('binaryMathResult', this)">
+                    <i class="fas fa-copy"></i> কপি করুন
+                </button>
+            </div>
+        </div>
+
+        <!-- Logic Gates -->
+        <div id="logicGates" class="container">
+            <div class="container-header">
+                <div class="container-icon icon-gate"><i class="fas fa-microchip"></i></div>
+                <div>
+                    <h2>লজিক গেট সিমুলেটর</h2>
+                    <p>AND, OR, NOT গেট যাচাই করুন</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>গেট নির্বাচন করুন</label>
+                <select id="gateType" onchange="updateGateInputs()">
+                    <option value="AND">AND গেট</option>
+                    <option value="OR">OR গেট</option>
+                    <option value="NOT">NOT গেট</option>
+                </select>
+            </div>
+
+            <div class="input-row" id="gateInputRow">
+                <div class="form-group">
+                    <label>ইনপুট A</label>
+                    <div class="operator-selector">
+                        <button class="operator-btn active" onclick="setGateInput('input1', '0', this)">0</button>
+                        <button class="operator-btn" onclick="setGateInput('input1', '1', this)">1</button>
+                    </div>
+                    <input type="text" id="input1" placeholder="0 বা 1" autocomplete="off" style="text-align: center; font-size: 20px; font-weight: 700; padding-left: 16px;" maxlength="1">
+                </div>
+                <div class="form-group" id="input2Group">
+                    <label>ইনপুট B</label>
+                    <div class="operator-selector">
+                        <button class="operator-btn active" onclick="setGateInput('input2', '0', this)">0</button>
+                        <button class="operator-btn" onclick="setGateInput('input2', '1', this)">1</button>
+                    </div>
+                    <input type="text" id="input2" placeholder="0 বা 1" autocomplete="off" style="text-align: center; font-size: 20px; font-weight: 700; padding-left: 16px;" maxlength="1">
+                </div>
+            </div>
+
+            <button class="btn-primary" onclick="simulateGate()">
+                <i class="fas fa-play"></i> সিমুলেট করুন
+            </button>
+
+            <div class="error-message" id="gateError">
+                <i class="fas fa-exclamation-triangle"></i><span></span>
+            </div>
+
+            <div class="result-box" id="gateResultBox">
+                <div class="result-label">আউটপুট</div>
+                <div class="result-value" id="gateResult">-</div>
+                <div class="result-detail" id="gateDetail"></div>
+            </div>
+
+            <div>
+                <h3 style="color: white; font-size: 16px; margin-top: 25px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-table"></i> সত্যক সারণী
+                </h3>
+                <table class="truth-table" id="truthTable"></table>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="container active" id="historyContainer" style="margin-top: 0;">
+            <div class="history-section">
+                <div class="history-header">
+                    <h3><i class="fas fa-history"></i> সাম্প্রতিক হিসাব</h3>
+                    <button class="clear-history" onclick="clearHistory()">সব মুছুন</button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-empty">এখনো কোনো হিসাব করা হয়নি</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2027 BaseXpert — Modern Number System Tool for Students</p>
+        <p style="margin-top: 5px;">Developer - <a href="http://wa.me/8801938954599">Azmir Ahmed</a> | <a href="https://bengeltigerwd.github.io/AL-HIDAYA-WEB-STUDIO-BD/">AL-HIDAYA WEB STUDIO BANGLADESH</a></p>
+        <div class="version-badge">Version 2.1 • Fraction &amp; Bangla Digit Support</div>
+    </footer>
+
+    <script>
+        // ============ Bangla → English digit map ============
+        const BN_TO_EN = {
+            '০':'0','১':'1','২':'2','৩':'3','৪':'4',
+            '৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'
+        };
+
+        function normalizeDigits(str) {
+            return String(str).split('').map(ch => BN_TO_EN[ch] || ch).join('');
+        }
+
+        // Strip ALL whitespace (keyboard may inject a space after dot)
+        function stripSpaces(str) {
+            return String(str).replace(/\s+/g, '');
+        }
+
+        // ============ Fractional base conversion ============
+        function intToBase(intVal, base) {
+            if (intVal === 0) return '0';
+            return intVal.toString(base).toUpperCase();
+        }
+
+        function fracToBase(frac, base, maxPlaces = 10) {
+            if (frac === 0) return '';
+            let result = '';
+            let f = frac;
+            const EPSILON = 1e-12;
+            for (let i = 0; i < maxPlaces; i++) {
+                f *= base;
+                const digit = Math.floor(f + EPSILON);
+                result += digit.toString(base).toUpperCase();
+                f -= digit;
+                if (f < EPSILON) break;
+            }
+            return result;
+        }
+
+        function convertBase(numStr, fromBase, toBase) {
+            numStr = normalizeDigits(stripSpaces(numStr)).toUpperCase();
+            if (!numStr) return null;
+
+            const parts = numStr.split('.');
+            if (parts.length > 2) return null;
+            const intPartStr = parts[0] === '' ? '0' : parts[0];
+            const fracPartStr = parts[1] || '';
+
+            const validRe = {
+                2: /^[01]+$/, 8: /^[0-7]+$/, 10: /^[0-9]+$/, 16: /^[0-9A-F]+$/
+            }[fromBase];
+            if (!validRe.test(intPartStr)) return null;
+            if (fracPartStr && !validRe.test(fracPartStr)) return null;
+
+            let intDecimal;
+            try { intDecimal = parseInt(intPartStr, fromBase); } catch (e) { return null; }
+            if (isNaN(intDecimal)) return null;
+
+            let fracDecimal = 0;
+            for (let i = 0; i < fracPartStr.length; i++) {
+                const d = parseInt(fracPartStr[i], fromBase);
+                fracDecimal += d / Math.pow(fromBase, i + 1);
+            }
+
+            const resultInt = intToBase(intDecimal, toBase);
+            let resultFrac = '';
+            if (fracDecimal > 0) resultFrac = fracToBase(fracDecimal, toBase, 10);
+
+            const result = resultFrac ? `${resultInt}.${resultFrac}` : resultInt;
+            return {
+                result,
+                intPart: resultInt,
+                fracPart: resultFrac,
+                decimalValue: intDecimal + fracDecimal,
+                isFraction: fracPartStr.length > 0
+            };
+        }
+
+        // ============ State ============
+        let currentOperation = 'add';
+        let history = JSON.parse(localStorage.getItem('baseXpertHistory') || '[]');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateInputHint();
+            updateDigitPad();
+            updateMathDigitPads();
+            updateTruthTable();
+            renderHistory();
+            document.querySelector('.tool-btn').classList.add('active');
+        });
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.querySelector(`.tool-btn[data-section="${sectionId}"]`).classList.add('active');
+            if (sectionId === 'logicGates') updateTruthTable();
+        }
+
+        // ============ Helpers ============
+        function getValidCharRegex(base) {
+            return { 2: /^[01]+$/, 8: /^[0-7]+$/, 10: /^[0-9]+$/, 16: /^[0-9A-F]+$/ }[base];
+        }
+        function getBaseName(base) {
+            return { 2: 'বাইনারি', 8: 'অক্টাল', 10: 'দশমিক', 16: 'হেক্সাডেসিমাল' }[base] || base;
+        }
+        function showError(id, msg) {
+            const el = document.getElementById(id);
+            el.querySelector('span').textContent = msg;
+            el.classList.add('show');
+        }
+        function hideError(id) { document.getElementById(id).classList.remove('show'); }
+
+        function validateNumber(str, base) {
+            const parts = str.split('.');
+            if (parts.length > 2) return false;
+            const re = getValidCharRegex(base);
+            if (parts[0] !== '' && !re.test(parts[0])) return false;
+            if (parts[1] !== undefined && parts[1] !== '' && !re.test(parts[1])) return false;
+            if ((parts[0] === '' || parts[0] === undefined) && (!parts[1])) return false;
+            return true;
+        }
+
+        // ============ Number System Conversion ============
+        function updateInputHint() {
+            const base = parseInt(document.getElementById('fromBase').value);
+            const hints = {
+                2: 'বাইনারি: ০/১ বা 0/1 এবং ভগ্নাংশে . (যেমন 1010.11)',
+                8: 'অক্টাল: ০-৭ বা 0-7 এবং ভগ্নাংশে .',
+                10: 'দশমিক: ০-৯ বা 0-9 এবং ভগ্নাংশে .',
+                16: 'হেক্স: ০-৯, A-F এবং ভগ্নাংশে .'
+            };
+            document.getElementById('inputHintText').textContent = hints[base];
+        }
+
+        function updateDigitPad() {
+            const base = parseInt(document.getElementById('fromBase').value);
+            const pad = document.getElementById('digitPad');
+            let chars = [];
+            if (base === 2) chars = ['0','1'];
+            else if (base === 8) chars = ['0','1','2','3','4','5','6','7'];
+            else if (base === 10) chars = ['0','1','2','3','4','5','6','7','8','9'];
+            else if (base === 16) chars = ['0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F'];
+            chars.push('.');
+            pad.innerHTML = chars.map(c =>
+                `<button class="digit-btn" onclick="appendToInput('numberInput', '${c}')">${c}</button>`
+            ).join('');
+        }
+
+        function appendToInput(inputId, char) {
+            const input = document.getElementById(inputId);
+            if (char === '.' && input.value.includes('.')) return;
+            input.value += char;
+            input.focus();
+        }
+
+        function convert() {
+            const raw = document.getElementById('numberInput').value;
+            const fromBase = parseInt(document.getElementById('fromBase').value);
+            const toBase = parseInt(document.getElementById('toBase').value);
+            const resultBox = document.getElementById('conversionResultBox');
+
+            hideError('conversionError');
+            const number = normalizeDigits(stripSpaces(raw));
+
+            if (!number) {
+                showError('conversionError', 'অনুগ্রহ করে একটি সংখ্যা লিখুন');
+                resultBox.classList.remove('show');
+                return;
+            }
+
+            if (!validateNumber(number, fromBase)) {
+                showError('conversionError', `${getBaseName(fromBase)} পদ্ধতির জন্য সঠিক সংখ্যা দিন। (ভগ্নাংশে . ব্যবহার করুন)`);
+                resultBox.classList.remove('show');
+                document.getElementById('conversionInfo').innerHTML = '';
+                return;
+            }
+
+            const res = convertBase(number, fromBase, toBase);
+            if (!res) {
+                showError('conversionError', 'রূপান্তরে সমস্যা হয়েছে, ইনপুট চেক করুন');
+                resultBox.classList.remove('show');
+                return;
+            }
+
+            document.getElementById('conversionResult').textContent = res.result;
+            document.getElementById('conversionDetail').innerHTML =
+                `<span>${getBaseName(fromBase)}</span> → <span>${getBaseName(toBase)}</span>` +
+                (res.isFraction ? ' <span class="radix-badge">ভগ্নাংশসহ</span>' : '');
+
+            const bases = [2, 8, 10, 16];
+            const prefixes = { 2: '0b', 8: '0o', 10: '', 16: '0x' };
+            document.getElementById('conversionInfo').innerHTML = bases.map(b => {
+                const r = convertBase(number, fromBase, b);
+                const val = r ? r.result : '-';
+                const label = getBaseName(b);
+                const cardClass = (b === toBase) ? 'info-card prefix-card' : 'info-card';
+                return `<div class="${cardClass}">
+                    <div class="info-card-title">
+                        <i class="fas fa-${b === toBase ? 'check-circle' : 'circle'}"></i>
+                        ${label}
+                    </div>
+                    <div class="info-card-value">${prefixes[b]}${val}</div>
+                </div>`;
+            }).join('');
+
+            resultBox.classList.add('show');
+            addHistory(`${number} (${getBaseName(fromBase)})`, res.result, getBaseName(toBase));
+        }
+
+        // ============ 2's Complement ============
+        (function() {
+            const pad = document.getElementById('binaryPad');
+            if (pad) {
+                pad.innerHTML = ['0','1'].map(c =>
+                    `<button class="digit-btn" onclick="appendToInput('binaryInput', '${c}')">${c}</button>`
+                ).join('');
+            }
+        })();
+
+        function calculateTwosComplement() {
+            const raw = document.getElementById('binaryInput').value;
+            const binary = normalizeDigits(stripSpaces(raw));
+            const resultBox = document.getElementById('twosResultBox');
+            hideError('twosError');
+
+            if (!binary) {
+                showError('twosError', 'বাইনারি সংখ্যা লিখুন');
+                resultBox.classList.remove('show');
+                return;
+            }
+            if (!/^[01]+$/.test(binary)) {
+                showError('twosError', 'শুধুমাত্র 0/1 বা ০/১ ব্যবহার করুন (ভগ্নাংশ নয়)');
+                resultBox.classList.remove('show');
+                return;
+            }
+
+            const n = binary.length;
+            const onesComp = binary.split('').map(b => b === '0' ? '1' : '0').join('');
+            const twosComp = (parseInt(onesComp, 2) + 1).toString(2).padStart(n, '0');
+
+            document.getElementById('originalBinary').textContent = binary;
+            document.getElementById('onesComplement').textContent = onesComp;
+            document.getElementById('twosResult').textContent = twosComp;
+            document.getElementById('twosDetail').innerHTML =
+                `বিট: <span>${n}</span> | দশমিক মান (2's): <span>${parseInt(twosComp, 2)}</span>`;
+
+            resultBox.classList.add('show');
+            addHistory(`2's(${binary})`, twosComp, 'বাইনারি');
+        }
+
+        // ============ Binary Math ============
+        function setOperation(op, btn) {
+            currentOperation = op;
+            document.querySelectorAll('#binaryMath .operator-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function updateMathDigitPads() {
+            const base = parseInt(document.getElementById('mathBase').value);
+            const pad = document.getElementById('mathPad1');
+            let chars = [];
+            if (base === 2) chars = ['0','1'];
+            else if (base === 8) chars = ['0','1','2','3','4','5','6','7'];
+            else if (base === 10) chars = ['0','1','2','3','4','5','6','7','8','9'];
+            else if (base === 16) chars = ['0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F'];
+            chars.push('.');
+            pad.innerHTML = chars.map(c =>
+                `<button class="digit-btn" onclick="appendToMathInput('${c}')">${c}</button>`
+            ).join('');
+        }
+
+        function appendToMathInput(char) {
+            const input1 = document.getElementById('binary1');
+            const input2 = document.getElementById('binary2');
+            let target;
+            if (document.activeElement === input2) target = input2;
+            else if (document.activeElement === input1) target = input1;
+            else target = !input1.value ? input1 : input2;
+            if (char === '.' && target.value.includes('.')) return;
+            target.value += char;
+            target.focus();
+        }
+
+        function parseAnyBase(str, base) {
+            const parts = str.split('.');
+            const intPart = parts[0] || '0';
+            const fracPart = parts[1] || '';
+            let intVal = 0;
+            for (const ch of intPart) {
+                const d = parseInt(ch, base);
+                if (isNaN(d)) return NaN;
+                intVal = intVal * base + d;
+            }
+            let fracVal = 0;
+            for (let i = 0; i < fracPart.length; i++) {
+                const d = parseInt(fracPart[i], base);
+                if (isNaN(d)) return NaN;
+                fracVal += d / Math.pow(base, i + 1);
+            }
+            return intVal + fracVal;
+        }
+
+        function decimalToAnyBase(value, base, maxFrac = 10) {
+            const negative = value < 0;
+            value = Math.abs(value);
+            const intPart = Math.floor(value + 1e-12);
+            let fracPart = value - intPart;
+            let intStr = intPart.toString(base).toUpperCase();
+            let fracStr = '';
+            if (fracPart > 1e-12) {
+                let f = fracPart;
+                for (let i = 0; i < maxFrac; i++) {
+                    f *= base;
+                    const digit = Math.floor(f + 1e-12);
+                    fracStr += digit.toString(base).toUpperCase();
+                    f -= digit;
+                    if (f < 1e-12) break;
+                }
+            }
+            let out = fracStr ? `${intStr}.${fracStr}` : intStr;
+            return negative ? '-' + out : out;
+        }
+
+        function calculateBinaryMath() {
+            const raw1 = document.getElementById('binary1').value;
+            const raw2 = document.getElementById('binary2').value;
+            const num1 = normalizeDigits(stripSpaces(raw1));
+            const num2 = normalizeDigits(stripSpaces(raw2));
+            const base = parseInt(document.getElementById('mathBase').value);
+            const resultBox = document.getElementById('mathResultBox');
+            const stepsBox = document.getElementById('mathSteps');
+
+            hideError('binaryMathError');
+            stepsBox.innerHTML = '';
+
+            if (!num1 || !num2) {
+                showError('binaryMathError', 'উভয় সংখ্যা লিখুন');
+                resultBox.classList.remove('show');
+                return;
+            }
+            if (!validateNumber(num1, base) || !validateNumber(num2, base)) {
+                showError('binaryMathError', `${getBaseName(base)} পদ্ধতির সঠিক সংখ্যা দিন (ভগ্নাংশে . ব্যবহার করুন)`);
+                resultBox.classList.remove('show');
+                return;
+            }
+
+            const d1 = parseAnyBase(num1, base);
+            const d2 = parseAnyBase(num2, base);
+            if (isNaN(d1) || isNaN(d2)) {
+                showError('binaryMathError', 'সংখ্যা পার্স করতে সমস্যা হয়েছে');
+                resultBox.classList.remove('show');
+                return;
+            }
+
+            let resultDec, opSymbol;
+            if (currentOperation === 'add') { resultDec = d1 + d2; opSymbol = '+'; }
+            else { resultDec = d1 - d2; opSymbol = '−'; }
+
+            resultDec = Math.round(resultDec * 1e10) / 1e10;
+            const resultStr = decimalToAnyBase(resultDec, base, 10);
+
+            document.getElementById('binaryMathResult').textContent = resultStr;
+            document.getElementById('mathDetail').innerHTML =
+                `বেস: <span>${getBaseName(base)}</span> | দশমিকে: <span>${d1} ${opSymbol} ${d2} = ${resultDec}</span>`;
+
+            stepsBox.innerHTML = `
+                <div class="step-line"><strong>ধাপ ১:</strong> ${num1}<sub>${base}</sub> → ${d1}<sub>10</sub></div>
+                <div class="step-line"><strong>ধাপ ২:</strong> ${num2}<sub>${base}</sub> → ${d2}<sub>10</sub></div>
+                <div class="step-line"><strong>ধাপ ৩:</strong> ${d1} ${opSymbol} ${d2} = ${resultDec}<sub>10</sub></div>
+                <div class="step-line"><strong>ধাপ ৪:</strong> ${resultDec}<sub>10</sub> → ${resultStr}<sub>${base}</sub></div>
+            `;
+
+            resultBox.classList.add('show');
+            addHistory(`${num1} ${opSymbol} ${num2} (${getBaseName(base)})`, resultStr, getBaseName(base));
+        }
+
+        // ============ Logic Gates ============
+        function setGateInput(inputId, value, btn) {
+            document.getElementById(inputId).value = value;
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.operator-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+        function updateGateInputs() {
+            const gateType = document.getElementById('gateType').value;
+            document.getElementById('input2Group').style.display = gateType === 'NOT' ? 'none' : 'block';
+            updateTruthTable();
+        }
+        function updateTruthTable() {
+            const gateType = document.getElementById('gateType').value;
+            const table = document.getElementById('truthTable');
+            let html = '';
+            if (gateType === 'NOT') {
+                html = `<thead><tr><th>A</th><th>NOT A</th></tr></thead><tbody>
+                    <tr><td>0</td><td class="output-col">1</td></tr>
+                    <tr><td>1</td><td class="output-col">0</td></tr></tbody>`;
+            } else if (gateType === 'AND') {
+                html = `<thead><tr><th>A</th><th>B</th><th>A AND B</th></tr></thead><tbody>
+                    <tr><td>0</td><td>0</td><td class="output-col">0</td></tr>
+                    <tr><td>0</td><td>1</td><td class="output-col">0</td></tr>
+                    <tr><td>1</td><td>0</td><td class="output-col">0</td></tr>
+                    <tr><td>1</td><td>1</td><td class="output-col">1</td></tr></tbody>`;
+            } else if (gateType === 'OR') {
+                html = `<thead><tr><th>A</th><th>B</th><th>A OR B</th></tr></thead><tbody>
+                    <tr><td>0</td><td>0</td><td class="output-col">0</td></tr>
+                    <tr><td>0</td><td>1</td><td class="output-col">1</td></tr>
+                    <tr><td>1</td><td>0</td><td class="output-col">1</td></tr>
+                    <tr><td>1</td><td>1</td><td class="output-col">1</td></tr></tbody>`;
+            }
+            table.innerHTML = html;
+        }
+        function simulateGate() {
+            const gateType = document.getElementById('gateType').value;
+            const input1 = normalizeDigits(stripSpaces(document.getElementById('input1').value));
+            const input2 = normalizeDigits(stripSpaces(document.getElementById('input2').value));
+            const resultBox = document.getElementById('gateResultBox');
+            hideError('gateError');
+            if (!/^[01]$/.test(input1)) {
+                showError('gateError', 'ইনপুট A এ 0 বা 1 দিন');
+                resultBox.classList.remove('show'); return;
+            }
+            if (gateType !== 'NOT' && !/^[01]$/.test(input2)) {
+                showError('gateError', 'ইনপুট B এ 0 বা 1 দিন');
+                resultBox.classList.remove('show'); return;
+            }
+            let result;
+            const b1 = parseInt(input1, 10);
+            const b2 = gateType !== 'NOT' ? parseInt(input2, 10) : 0;
+            if (gateType === 'AND') result = b1 & b2;
+            else if (gateType === 'OR') result = b1 | b2;
+            else if (gateType === 'NOT') result = b1 === 0 ? 1 : 0;
+            document.getElementById('gateResult').textContent = result;
+            document.getElementById('gateDetail').innerHTML = gateType === 'NOT'
+                ? `NOT <span>${input1}</span> = <span>${result}</span>`
+                : `<span>${input1}</span> ${gateType} <span>${input2}</span> = <span>${result}</span>`;
+            resultBox.classList.add('show');
+        }
+
+        // ============ History ============
+        function addHistory(expr, result, base) {
+            history.unshift({ expr, result, base });
+            if (history.length > 25) history = history.slice(0, 25);
+            localStorage.setItem('baseXpertHistory', JSON.stringify(history));
+            renderHistory();
+        }
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            if (!history.length) {
+                list.innerHTML = '<div class="history-empty">এখনো কোনো হিসাব করা হয়নি</div>';
+                return;
+            }
+            list.innerHTML = history.map(h =>
+                `<div class="history-item">
+                    <span class="h-expr">${h.expr} → ${h.base}</span>
+                    <span class="h-result">${h.result}</span>
+                </div>`
+            ).join('');
+        }
+        function clearHistory() {
+            history = [];
+            localStorage.setItem('baseXpertHistory', '[]');
+            renderHistory();
+        }
+
+        // ============ Copy ============
+        function copyResult(elementId, btn) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const text = el.textContent;
+            if (!text || text === '-') {
+                btn.innerHTML = '<i class="fas fa-times"></i> কিছু নেই';
+                setTimeout(() => { btn.innerHTML = '<i class="fas fa-copy"></i> কপি করুন'; }, 1500);
+                return;
+            }
+            const doCopy = (t) => {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    return navigator.clipboard.writeText(t);
+                }
+                return new Promise((resolve) => {
+                    const ta = document.createElement('textarea');
+                    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand('copy'); } catch (e) {}
+                    document.body.removeChild(ta);
+                    resolve();
+                });
+            };
+            doCopy(text).then(() => {
+                btn.innerHTML = '<i class="fas fa-check"></i> কপি হয়েছে!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.innerHTML = '<i class="fas fa-copy"></i> কপি করুন';
+                    btn.classList.remove('copied');
+                }, 1800);
+            }).catch(() => {
+                btn.innerHTML = '<i class="fas fa-times"></i> ব্যর্থ';
+                setTimeout(() => { btn.innerHTML = '<i class="fas fa-copy"></i> কপি করুন'; }, 1500);
+            });
+        }
+
+        // ============ Keyboard ============
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const active = document.querySelector('.main-container .container.active');
+                if (!active) return;
+                const id = active.id;
+                if (id === 'conversion') convert();
+                else if (id === 'twosComplement') calculateTwosComplement();
+                else if (id === 'binaryMath') calculateBinaryMath();
+                else if (id === 'logicGates') simulateGate();
+            }
+        });
+
+        // ============ Auto-strip spaces on input ============
+        ['numberInput', 'binary1', 'binary2'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', function() {
+                const before = this.value;
+                const cleaned = this.value.replace(/\s+/g, '').toUpperCase();
+                if (cleaned !== before) {
+                    const pos = this.selectionStart;
+                    const diff = cleaned.length - before.length;
+                    this.value = cleaned;
+                    try { this.setSelectionRange(pos + diff, pos + diff); } catch (e) {}
+                }
+            });
+        });
+
+        // Gate inputs: strip spaces + only 0/1
+        ['input1', 'input2'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', function() {
+                this.value = normalizeDigits(stripSpaces(this.value)).replace(/[^01]/g, '');
+            });
+        });
+    </script>
+
+    <script type="text/javascript">
+        var sc_project = 13063786;
+        var sc_invisible = 1;
+        var sc_security = "0f43132f";
+    </script>
+    <script type="text/javascript" src="https://www.statcounter.com/counter/counter.js" async></script>
+    <noscript><div class="statcounter"><a title="Web Analytics" href="https://statcounter.com/" target="_blank"><img class="statcounter" src="https://c.statcounter.com/13063786/0/0f43132f/1/" alt="Web Analytics" referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
+</body>
+</html>
